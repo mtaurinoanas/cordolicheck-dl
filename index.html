@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+<title>CordoliCheck DL</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef3f7;
+  margin: 15px;
+}
+h1 { color: #12476b; }
+section {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin: 7px 0 15px;
+}
+button {
+  background: #126b9c;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+}
+</style>
+</head>
+<body>
+
+<h1>CordoliCheck DL</h1>
+<p>Constatazione armature prima del getto</p>
+
+<section>
+<h3>Dati della verifica</h3>
+
+<label>Numero verbale</label>
+<input id="verbale">
+
+<label>Tratto stradale</label>
+<input id="tratto">
+
+<label>Progressiva iniziale</label>
+<input id="inizio">
+
+<label>Progressiva finale</label>
+<input id="fine">
+</section>
+
+<section>
+<h3>Verifica armature</h3>
+
+<label>Diametro previsto (mm)</label>
+<input id="progetto" type="number">
+
+<label>Diametro rilevato (mm)</label>
+<input id="rilievo" type="number">
+
+<button onclick="verifica()">Confronta</button>
+<p id="risultato"></p>
+</section>
+
+<section>
+<h3>Documentazione fotografica</h3>
+<input type="file" accept="image/*"
+capture="environment" id="foto">
+</section>
+
+<section>
+<h3>Osservazioni DL</h3>
+<textarea id="note"></textarea>
+
+<button onclick="salva()">Salva bozza</button>
+<button onclick="window.print()">Stampa</button>
+</section>
+
+<script>
+function verifica() {
+ const p = document.getElementById("progetto").value;
+ const r = document.getElementById("rilievo").value;
+ const out = document.getElementById("risultato");
+
+ if (p === "" || r === "") {
+   out.textContent = "Inserire entrambi i valori.";
+   return;
+ }
+
+ const differenza = Number(r) - Number(p);
+ out.textContent =
+   "Scostamento: " + differenza + " mm. " +
+   "La conformità deve essere valutata dalla DL.";
+}
+
+function salva() {
+ const dati = {};
+ ["verbale","tratto","inizio","fine",
+  "progetto","rilievo","note"].forEach(id => {
+   dati[id] = document.getElementById(id).value;
+ });
+ try {
+   localStorage.setItem("cordolicheck", JSON.stringify(dati));
+   alert("Bozza salvata sul dispositivo");
+ } catch(e) {
+   alert("Salvataggio non disponibile");
+ }
+}
+
+try {
+ const dati = JSON.parse(
+   localStorage.getItem("cordolicheck") || "{}"
+ );
+ Object.keys(dati).forEach(id => {
+   const campo = document.getElementById(id);
+   if (campo) campo.value = dati[id];
+ });
+} catch(e) {}
+</script>
+
+</body>
+</html>
